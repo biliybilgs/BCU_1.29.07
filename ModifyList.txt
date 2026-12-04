@@ -1,0 +1,1116 @@
+V1.26.00
+一、soc突变问题
+	1、修改bmu掉线导致soc突变的bug。
+二、pcs功耗
+	1、soc算法中静置状态下计算功耗时，pcs功耗为自适应，有pcs通讯时增加pcs功耗，没有通讯时不增加pcs功耗，
+	2、增加pcs功耗参数，可通过修改该参数增加或去掉pcs功耗计算
+三、soc校准提示
+	1、经过充电、放电、静置校准后在屏幕历史记录中提醒已校准
+	2、增加历史记录中提示soc需校准
+	3、增加上电后soc无效提示soc需校准
+四、电池压差保护检测
+	1、参数单次手动有效，不保存
+	判断前提：放电倍率≥0.3C且放电至平均3.15V
+	判断条件：若电池包间压差超过350mV
+	系统进入锁定状态，后台上报“电池包电压不均衡”
+五、增加禁充禁放原因
+六、增加频繁过流保护
+	过流禁充的条件由“过流保护”改为“过流预警”
+	过流预警消失时间改为60s，15分钟内5次过流转锁定
+七、温度采样故障由原来的超过六个采样点无效保护并告警，改为：有无效温度就告警，超过六个保护
+
+八、修改风机关闭条件为
+	else if((g_Data.Sys.BattAlarmSta.VoltSta.Bit.Bat_UV_F_Dis
+			||g_Data.Sys.BattAlarmSta.VoltSta.Bit.Cell_UV_F_Dis)
+			&&(g_Data.Sys.gbBattSta != CHARGE_MODE))
+	{
+		if(!g_Data.Sys.BattAlarmSta.TempSta.Bit.ChgOverTempAlarm)
+		{
+			g_Data.Flags.FanEn = 0;
+			g_Data.Flags.HeatEn = 0;
+		}
+
+九、通过CAN上传的64位告警中的BMU通信中断为系统启动阶段通信中断转锁定的告警
+十、增加调试模式
+十一、增加禁放后放电限流为0。
+十二、优化当日充放电次数、电量清零。
+十三、增加氢气传感器通讯
+十四、增加极柱温度告警、保护
+十五、断路器脱扣
+
+V1.25.00
+1、修改soc到100%的条件为单体过压禁充或平均过压禁充后。
+
+
+V1.24.00
+1、增加静置校准
+2、修复上电计算bug；
+	if(PowerOnCalSocFlg)
+	{
+		PowerOnCalSocFlg = 0;
+		fnPowerOnCalSOC();
+	}
+V1.23.00
+一、去掉静置状态下根据开路电压校准soc，只根据功耗计算soc。
+二、优化禁充禁放。
+三、优化与串口屏通信，以解决使用串口屏更改参数时偶尔更改不成功的问题
+
+V1.22.00//2025-08-14
+1、充电过流告警时间由10s改为1s，放电过流告警由10s改为1s。
+2、soc可以到100%，
+V1.21.00
+一、EPO：
+	1、增加常开常闭选项
+	2、修改触发EPO后只锁定，不关机
+	3、epo动作时间改为500ms。
+二、去掉soc限流，只根据电压做限流
+三、增加soc需要做满充或满放校准标志。
+四、包间均衡加判断通讯正常标志。
+五、优化在BMU通讯中断的情况下电压、温度等不做告警。
+六、静置状态下校准soc增加判断bmu通讯正常条件。
+七、上电计算soc自耗电部分时将soc最小值限制为3。
+
+V1.20.00
+一、CAN协议增加强制BMS断开放电回路命令（详见CAN协议）。
+二、486协议增加闭合电池输出和断开电池输出命令（详见485协议）。
+三、优化并机禁放解除条件：并机时，当欠压禁放出现后，充电至SOC增长了3%解除禁放。
+四、修改CAN协议中电池的放电截止电压为电池单体欠压禁放和平均欠压禁放参数计算出的对应的总电压中的较大值。
+
+V1.18.00
+一、增加：温度采样无效值（比平均温度低15度）不参与最高最低温度计算，当大于等于6个温度采样无效，告警并且系统转锁定。
+二、增加固定的欠压保护值（该值不可更改）：当单体电压低于2.5或平均电压低于2.7，系统转充电等待；当单体电压低于2.4或平均电压低于2.5，系统自杀关机。
+三、原作为参数即可更改的欠压关机保护值，当电压低于该值后，强制输出时间由原来的5分钟改为10分钟。
+四、增加：485协议增加均衡失败标志位寄存器（输入寄存器0x97-0x98）。
+五、修改解除禁放条件：当系统禁放后，由需充电至soc增长10%改为增长3%后解除禁放。
+
+V1.17.00
+一、优化SOC：增加每持续静置两小时根据开路电压校准soc。
+二、双边系统增加屏幕对时功能：每15分钟系统时间自动修改与屏幕时间保持一致。
+三、修正soc中静置自损耗错误算法。
+
+V1.15.00
+一、增加绝缘监测：
+    1、自检阶段绝缘故障系统转锁定
+	2、增加绝缘通信中断告警
+	3、增加绝缘数据失效告警
+	4、增肌绝缘故障保护
+	5、绝缘阻值、告警、传后台
+二、优化SOC
+	1、去掉：4%误差内不校准
+	2、不同倍率充放电校准到不同的值
+三、增加降额预警限流值
+    1、
+'V1.14.00 //gcy 20250219
+一、优化soc：
+	1、平均电压高于3.48偏差大于4时校准到98，低于2.92偏差大于4时校准到4。
+二、更改采样，新增定时器TIM2。采样频率1.6k，累计采样40次，即20ms计算出一个平均值。
+三、增加断路器使能参数设置。
+四、增加断路器断开原因提示。
+五、增加CAN霍尔通信告警
+	g_Data.Sys.BattAlarmSta.OtherSta.Bit.CallHallCommFault
+六、增加CAN霍尔数据无效告警。
+	g_Data.Sys.BattAlarmSta.OtherSta.Bit.CallHallDataInvalid
+七、增加CAN霍尔使能参数设置。
+八、取消手动校准电流零点，增加电流零点异常告警
+九、单体高压保护告警时间改为5s，消失时间改为2s，回差值改为50mV。
+	g_Data.Sys.BattAlarmSta.VoltSta.Bit.Cell_HV_P
+十、增加CAN通信上报充放电次数、电量。	
+十一、去掉平均单体小于3.45V充电转静置的条件。
+十二、去掉	if(g_Para.basic.CenterLine == 0)
+			{
+				//限制最低值不低于10A
+				if((g_ParallelData.ChgLimitCurrPos < 100))
+				{
+					g_ParallelData.ChgLimitCurrPos = 100;
+				}				
+			}
+十三、并机禁充判断方式修改fnParallelCanChgBatNum();
+	  禁充后限流0；去掉充电转放电等待时的延时；
+	  禁充解除条件：soc低于95%。
+
+十四、单体过压禁充、总过压禁充监测时间由1s改为300ms。
+十五、单体过压保护、总过压保护监测时间由1s改为3s。
+
+V1.13.00 //gcy
+一、优化上电计算soc：
+     保存值有效取保存值且计算自放电率，上电读取保存值无效时取静态表计算值
+二、禁充解除条件增加：soc低于98%。
+三、放电末尾soc限制到1，不会变成0%。
+四、充电转放电等待之前加延时，先发限流值1A。
+五、增加soc大于97%之后，限流0.1C
+
+V1.12.00 //gcy
+一、优化SOC：
+	1、25度以上再用电压表校准，25度以下只用电流积分
+	2、增加校准积分时动态的电流系数
+	3、改电压表
+二、更改禁放以后充电上报关机问题
+	if(g_Data.Sys.DisChgCurrPos > (g_Para.basic.BAT_AH >> 1))	
+	{
+		//0时，检测关机条件(电流没有减小，或者又开始充放电后，清零(开启 检测关机条件) )
+		g_ThirdCtx.CmdUpsOffAlylize = 0;
+	}
+V1.11.00 //gcy
+增加迈格瑞能CAN协议
+
+V1.10.00 //gcy
+一、更改消防监测时间：
+	fnCheckProc()里的延时时间由300ms改为10ms
+	Alarm.c里消防告警置位延时由5s改为900ms
+	中断中的CAN接收bug更改。
+二、优化SOC：
+	1、充电转静置的条件增加平均单体小于3.45V。
+	2、增加：静置下，电池平均单体高于3.40V，趋近90%。
+	3、增加：静置状态下平均单体电压低于3.33V以后计算损耗。
+	4、充电时soc偏高30%就不涨，放电时偏低30%就不减。
+	5、加电流拟合表。
+三、增加CAN协议选择
+四、增加485校验位、停止位选择
+
+V1.09.00 //gcy,20240814
+1、增加电池包风机故障告警。
+	PackFanFaultAlm
+2、增加电池包保险温度高告警。
+	PackFuseTempHAlm
+3、增加屏幕设置保险温度报警阈值。
+	g_Para.basic.FuseTempHAlm
+	增加屏幕显示保险温度
+	case SCR_DEBUG_STA:
+4、增加50A霍尔电流计算
+	if(g_Para.basic.Hall == 50)
+5、增加充电转 放电等待前，设置充电电流需求为1A，保持几秒中；
+	修改：进入放电等待后，充电电流需求为0A，以使PCS进入热待机。
+	
+V1.08.00  //gcy， 20240529
+1、增加风机状态上报485上位机
+2、充电转放电等待前充电限流降为1A
+
+V1.07.00  //gcy 
+1、将EFS_BCU_V1.05.20和EM768-100FSII_V1.03.10合并为EFS-BCU_V1.07.00这一个程序
+   其中涉及修改：
+   1.1、GRES中指示灯用的负充和负放接触器的IO口，合并为同一个程序后，用单双边区分，单边系统就将这两个IO口用作指示灯。
+   1.2、增加干接点输出定义选项，两个输出干接点默认为控制系统风道风机，且GRES中这个选项默认值不可更改！！！常规锂电池选为未定义。
+2、并机分组添加并机起始地址参数。例如地址为1、2、3、4、5五个电池系统，1、2为一组，3、4、5为一组，
+	那么：1的并机数量设为2，并机起始地址设为1；
+	      2的并机数量设为2，并机起始地址设为1；
+		  3的并机数量设为3，并机起始地址设为3；
+		  4的并机数量设为3，并机起始地址设为3；
+		  5的并机数量设为3，并机起始地址设为3；
+    一组中电池最多并16个，即并机数量最多可设置为16。
+	注：并机时电池系统地址必须顺序设置！！！
+3、禁放增加并机时所有都禁放才上报禁放，只要有能放电的就不上报。
+	if(g_Para.basic.WORK_MODE == 1) //并机
+	{
+		if(fnParallelCanDisBatNum() > 0)
+		{
+			g_Data.Sys.CanntDisEn &= ~0x0001;
+			g_Data.Sys.CanntDisEn &= ~0x0004;
+		}
+4、增加485上传并机数据。
+5、并机充放电电流限制修改为累加和；
+	ChgLimitCurrPos += g_BmsParallData[byI].ChgCurrLimitPos;
+	ChgLimitCurrNeg += g_BmsParallData[byI].ChgCurrLimitNeg;
+	DisLimitCurrPos += g_BmsParallData[byI].DisCurrLimitPos;
+	DisLimitCurrNeg += g_BmsParallData[byI].DisCurrLimitNeg;
+6、在通讯异常后导致的电池电压低进入锁定状态，增加在通讯正常后，可恢复开机；
+	BMS_ModeWaitDischge();
+7、修改断路器脱扣时不检测反馈信号，直接走超时。
+8、充放电电流需求：检测断路器未闭合情况下将充放电电流限制为0；
+9、上报ups的电池过压和欠压告警用高压和低压保护标志判断。
+	Cell_HV_P、Cell_LV_P
+	fnParallelBatCellOverVolt();
+	fnParallelBatCellUnderVolt();
+	
+10、错误：上报UPS和PCS关机时用的同一个函数。
+	if(g_Data.Sys.Can2CommPcs)
+	{
+		THIRD_SendPcs(CMD_OFF_PCS, 1, g_ThirdCtx.CmdUpsOffUpsAddr, g_Para.basic.SYS_ID, 0, 0);
+	}else if(g_Data.Sys.Can2CommUps){
+		THIRD_SendPcs(CMD_UPS_OFF_UPS, 1, g_ThirdCtx.CmdUpsOffUpsAddr, g_Para.basic.SYS_ID, 0, 0);
+	}
+	修正为
+	if(g_Data.Sys.Can2CommPcs)
+	{
+		THIRD_SendPcs(CMD_OFF_PCS, 1, g_ThirdCtx.CmdUpsOffUpsAddr, g_Para.basic.SYS_ID, 0, 0);
+	}else if(g_Data.Sys.Can2CommUps){
+		THIRD_SendUps(CMD_UPS_OFF_UPS, 1, g_ThirdCtx.CmdUpsOffUpsAddr, g_Para.basic.SYS_ID, 0, 0);
+	}
+
+V1.05.20  //gcy
+1、更改充电限流策略
+   --SOC < 90时：电池组最大允许充电电流值为屏幕设置值；
+   --90 < SOC <95时：电池组最大允许充电电流值为为0.5C，如果屏幕设置值小于0.5，那此时电池组最大允许充电电流值为屏幕设置值；
+   --SOC > 95时：电池组最大允许充电电流值为为0.2C;
+   --当单体最高达到3.45V后，最大允许充电电流值降为0.5C。
+   --当单体最高达到3.5V后，最大允许充电电流值降为0.2C。
+2、
+
+V1.04.20 //gcy
+1、区分单双边上报关机条件
+	if(g_Para.basic.CenterLine)//双边	
+	{
+		if(fnParallelCanDisBatCantDis() && fnParallelBattContinueDis())
+		{
+			g_ThirdCtx.CmdUpsOffFlag = 1;
+			g_ThirdCtx.CmdUpsOffAlylize = 1;
+		}
+	}else{
+		if( (g_ParallelData.Alarm.VoltSta.Bit.Cell_UV_P == 1)
+		||(g_ParallelData.Alarm.VoltSta.Bit.Bat_UV_P == 1)
+		)
+		{
+			g_ThirdCtx.CmdUpsOffFlag = 1;
+			g_ThirdCtx.CmdUpsOffAlylize = 1;
+		}
+	}
+
+
+V1.03.20   //20240317, scf
+1、修改并机发送帧ID，为根据PCS或UPS协议。
+	Parallel.c:
+		int PARALLEL_Send();
+
+
+V1.2.20  //gcy
+1、增加485修改中线参数设置
+2.增加设置充放电限流值时，充放电限流告警值及保护值自动跟随变化。
+
+V1.1.20  //gcy
+1.问题：程序bug：充满到放电等待状态后不使用电池放电，电池自耗电即使到电压很低的情况下依然处于放电等待状态不能充电；
+  解决：将BMS_ModeWaitDischge()中转静置的判断条件由Cell_OV_F_Chg改为Cell_OV_P。
+2、下电时保存SOC值，上电距离下电超过一小时取上电估算与保存值的权值，一小时内显示保存值。
+3、修改485上传的BMS版本号格式
+
+V1.0.20 //20240228,gcy
+1.增加屏幕设置参数：串数、单双边、霍尔
+
+
+V2.32  //20231114, gcy.
+1.放完电到禁止放电状态后充电，不够电量的10%以上禁止放电
+  
+
+V2.31  //20231101, gcy.
+1.启动时，增加SOC过低告警条件（过了standby之后 再检测）。Alarm.c
+2.去掉 脱扣动作：
+    万转关机时，（带中线的？？？）
+    欠压自杀时，
+3.485上传的电池包数据，20包中 后空余的缓冲区，置零。
+4.充放电次数，累计到额定ah数的100%，加1；BAttCalc.c
+5.调整上电均衡时间；
+     if(g_Ctrl.BalPowStartDly < 10)  { u32Tmp = 1000; //1s }
+6.把主动上报给PCS的关机命令  的发送条件，
+  从禁放时刻延后，改到进入充电等待之前。
+     bool fnParallel_UV_P_Status(void);
+	 void fnParallel_UV_P_Set(void);
+	 （目的：为了让pcs待机）
+7.版本号中电芯数一致性比较,不一致转锁定状态，并报警"epo003"；
+  未查询到版本号时，间隔100ms发送一次请求；
+     不一致标志：g_CellNumErr
+8.修正遥控BMU关机指令；
+
+V2.30  //20230908, scf.
+1.调整Soh计算部分，值减小的触发条件次数。
+	一级触发条件由200次-》250次；
+	二级触发条件由2次-》150次；
+	BattCalc.c
+		void fnSohEnd(void);
+2.增加控制箱复位功能。
+	#define CMD_RESET				0x11	//控制箱复位
+3.Soc计算中，增加充、放校准的频率，从60s-》15s。
+	BattCalc.c
+		fnSocCalChgPro();
+		fnSocCalDischgPro();
+
+
+V2.29  //20230808, scf.
+1.	去掉 CELL_SERIES_NUM，用变量g_Data.Sys.CellQty.
+		#define		CELL_SERIES_NUM	 ( (BAT_CELL_NUM * BAT_PACK_NUM) + (BAT_CELL_NUM_S1))	
+	去掉  BAT_CELL_NUM，用变量g_Para.basic.CellNum.
+	去掉 BAT_PACK_NUM，包个数，
+		#define		BAT_PACK_NUM	15//10//6	//电池模块最大个数(双边系统时必须是偶数)	
+
+2. modbus, 增加 0x459) {	//恢复出厂设置，0xAA55有效
+3. modbus, 增加 0x45B) {	//清除报警(蜂鸣器)//0x45B-1115,
+4. modbus, 增加 读取离散寄存器数据功能码及解析代码。
+	#define     MODBUS_READ_DISCRETE_REGS       0x02 //读取离散寄存器
+5. 系统数据中增加软件版本号。119.
+	u16 DevVer;  		//软件版本号
+	
+V2.28  //20230630, scf.
+1.充放电末端时（平均单体电压<=2.80V || >3.40V），均衡时间间隔加长。
+	#define PACK_BAL_INTERVAL   	10000  //均衡间隔
+	#define PACK_BAL_INTERVAL_2   	50000  //均衡间隔//充放电末端时，时间间隔加长//20230629, scf.
+2.加快充电时，soc电压校正的权重。
+3.加长单体高压保护、单体低压保护的检测时间（从1000ms到1500ms).
+	Alarm.c
+4.带中线系统
+  瑞士集装箱，充满电后，静置时，由于正边电压低，当开始放电后，别的电池给正边充电，导致正边单体高压保护。
+解决办法：静置进入放电时，分开控制放电继电器吸合。
+  瑞士集装箱，放电等待后，由于正边电压低，当开始放电后，别的电池给正边充电，导致正边单体高压保护。
+解决办法：放电等待进入放电时，分开控制放电继电器吸合
+	void GPIO_PosDisRlyOn(void);//合 正 放电继电器
+	void GPIO_NegDisRlyOn(void);//合 负 放电继电器
+
+	void GPIO_PosChgRlyOn(void);//合 正 充电继电器
+	void GPIO_NegChgRlyOn(void);//合 负 充电继电器
+V2.27  //20230504, scf
+1.并机时，传到PCS的数据，单体最值、温度最值，增加定位信息（之前并机时，为0）。
+  包号：所在当前包号 +（地址位-1）*每个电池仓包个数；
+  位号：所在当前包里的位号。
+	Parallel.c.h
+	Third.c.h
+	
+	
+V2.27  //20230426, scf
+1.并机时，pcs关机命令的原因码，有可能是0（无效）。
+  原因：地址2的电池仓禁放了，地址1的还没有禁放，而关机命令是任意一个禁放，但原因码是只根据地址1的标志位。
+  解决方法：产生关机命令时，记录关机原因，在上传关机命令时，根据记录的关机原因上报原因码。
+	Third.c
+	BmsCtrl.c
+2.去掉禁充时，发送PCS关机命令，只禁充标志置位；
+  并机时，禁放时g_ParallelData.Alarm的相关位置位，清零的话 需要所有电池仓都不禁充；
+  单机时，把本机的状态位 赋值 到g_ParallelData.Alarm，这样在BmsCtrl.c中，统一用g_ParallelData.Alarm判断。
+
+
+V2.27  //20230330, scf
+1.电流采样，增加100A霍尔 宏。
+	CommonDefine.h
+	Sample.c
+	main.c
+
+V2.27  //20230323, scf
+1.修改输入干接点设置范围，改为0-4共5个选项，否则后两个设置后，再重启，设置丢失。
+	DataSave.c
+
+V2.26  //20230301, scf
+1.包间均衡功能增加限制条件，在充电等待、锁定时不使能包间均衡。
+	Pack.c
+		void PACK_BalBetweenPacks(void);
+2.增加宏，来处理电池包的加热信号用作 控制风机的情况。
+	CommonDefine.h
+		//一个电池包上两个风机，第二个风机用的加热口，BCU给风机信号时，加热也给信号，才能第二个风机同时转。
+		#define HEAT_AS_FAN	//
+3. 版本号定义，增加‘B’，代表280Ah.
+	main.c
+
+
+V2.26  //20230223, scf
+1.去掉soc计算中，关于静置时 soc的微调功能。
+	BattCalc.c:
+	
+	
+V2.26  //20230216, scf
+1.增加电池后备时间计算，在能量页显示。
+	Third.c
+		case SOC_SOH_DATA:
+			#ifdef GRES_MODE
+			ThirdTxBuf.Words.Word1 = g_Data.Sys.SocPos;	//电池正SOC
+			ThirdTxBuf.Words.Word2 = g_Data.Sys.SohPos;	//电池正SOH
+			ThirdTxBuf.Words.Word3 = g_Data.Sys.EstimateDisTime;//电池的后备时间,min
+	Touch.c
+		#define LAB_SYS_BACKUP_TIME     		0x1972
+
+
+
+V2.26  //20230214, scf
+1.增加Soh计算功能。
+	Glaobal.h:
+		u32 SohCal :2;	//soh计算标志，0：空闲；1：计算开始；2计算结束。
+	BattCalc.h:
+		void fnSohStart(void);//放电开始时，初始化soh计算的变量
+		void fnSohEnd(void);//放电结束时，计算soh
+
+
+V2.26  //20230210, scf
+1.增加包间均衡功能，通过打开pack风机，减小高电压电池包的电量。
+	Pack.c
+		void PACK_BalBetweenPacks(void);
+		
+V2.25  //20230201, scf
+1.pcs/ups协议中，电流方向判断更改，避免并机时放电电流在非零点，从而上传的一直是放电电流值（实际在充电时）。
+	Third.c
+		if(g_ParallelData.SysDisCurrPos > 0) 改为 if(g_ParallelData.SysDisCurrPos > g_ParallelData.SysChgCurrPos)
+		.....
+		if(g_ParallelData.SysDisCurrNeg > 0) 改为 if(g_ParallelData.SysDisCurrNeg > g_ParallelData.SysChgCurrNeg)
+			
+V2.25  //20230117, scf
+1.增加上电SOC通过开路电压计算逻辑(OCV)，去掉SOC上电从EEPROM读取功能。
+
+
+V2.24  //20221227, scf
+1.Cell_OV_F_Chg、Bat_OV_F_Chg，禁充判断条件 增加 放电等待、锁定。
+	Check.c
+	
+2.增加主程序485复位命令，用于升级。
+	Modebus.c
+	BmsCtrl.c
+
+V2.24  //20221227, ds
+1.电池充电等待时，收到PCS该命令后打开输出，让PCS给电池充电。
+	Third.h
+		#define CMD_FORCE_OUTPUT		0x10
+	Third.c
+	BmsCtrl.c
+
+
+V2.23  //20221212, ds
+增加一个RS485远程开机功能
+
+增加一个开机标志
+	u32 RemoteSysOff			:1; 	//远程关机(485)
+	u32 RemoteSysOn			:1; 	//远程开机(485)
+
+RS485在原来基础上增加了开机功能
+				if(Reg == 0x458) {	//远程控制，bit0-1, 0-无效，1-关机，2-开机;
+					if((g_Para.basic.RemoteCtrl & 0x0003) == 0x0001) {
+						g_Data.Flags.RemoteSysOff = 1;
+						g_Data.Flags.RemoteSysOn = 0;
+					}else if((g_Para.basic.RemoteCtrl & 0x0003) == 0x0002)
+					{
+						g_Data.Flags.RemoteSysOff = 0;
+						g_Data.Flags.RemoteSysOn = 1;
+					}else
+					{
+						g_Data.Flags.RemoteSysOff = 0;
+						g_Data.Flags.RemoteSysOn = 0;
+					}
+增加了一个锁定模式下远程关机后远程开机功能
+
+	//远程模式关机后,需要远程模式开机
+	if(g_Data.Sys.BmsLockReason == REMOTE_OFF)
+	{
+		if(g_Data.Flags.RemoteSysOn == 1)//远程开机(485)
+		{
+			fnTurnToStandbyMode();	   //启动模式
+			fnModeSwitchRecord(65);
+			return;
+		}
+	}
+
+V2.22  //20221124, ds
+1.使用电池低压告警作为自杀条件，去掉自杀固定值
+静置欠压保护延时，单边模式改为5min，防止自杀后重新上电有问题
+
+	//单体欠压2级锁定
+	if(g_Data.Sys.BattAlarmSta.VoltSta.Bit.Bat_LV_P
+	|| g_Data.Sys.BattAlarmSta.VoltSta.Bit.Cell_LV_P)
+//gbBmsOffReason
+#define BATT_VOLT_UNDER_OFF 	6
+
+2.把放电启动风机参数，改为所有电池包温度差> 5℃的参数。通过屏幕可设置。
+	Check.c:
+		//放电过温启动风机
+		if(g_Data.Sys.BattCheckSta.TempSta.Bit.DisOverTempStartFan)		
+		{
+			if(g_Data.Sys.BatMaxTemp <= (g_Para.basic.OVER_TEMP_START_FUN_C - 5) * 10)		
+			{									
+	..........
+		//所有位置温度差告警
+		if(g_Data.Sys.BattCheckSta.TempSta.Bit.TempDiffAlarm)		
+		{
+			if((g_Data.Sys.BatMaxTemp - g_Data.Sys.BatMinTemp) < ((g_Para.basic.OVER_TEMP_START_FUN_DC) * 10))		
+			{																	
+				g_Data.Sys.BattCheckSta.TempSta.Bit.TempDiffAlarm = 0;
+			}
+		}else
+		{
+			if((g_Data.Sys.BatMaxTemp - g_Data.Sys.BatMinTemp) > (g_Para.basic.OVER_TEMP_START_FUN_DC * 10))	
+			{
+				g_Data.Sys.BattCheckSta.TempSta.Bit.TempDiffAlarm = 1;		
+			}
+		}
+
+
+
+V2.21  //20220927, scf
+1.更改充电电流需求的计算方法；
+	1s计算一次；
+	值变化后，主动上传给PCS、UPS一次。
+	
+	充电限制电压：均充电压
+	充电最大限制电流：
+		SOC<=80,充电最大限制电流值
+		SOC>80, 持续10s, 
+			充电限制电流：0.2C;
+		SOC>90, 持续10s, 
+			充电限制电流：0.1C;
+		单体最高电压 > 3.500V, 持续5s,
+			充电限制电流：0.2C;
+		以上充电限制电流的 最小值 有效，而且在退出 当次充电模式前，不再回调。
+	 
+
+V2.21  //20220923, scf
+1.充电模式下：
+	去掉  均冲时间到/浮充时间到 转到 放电等待，同时去掉 u32 ChgToWaitDisDly_EquChgTime;
+	
+2.待放电模式：
+	单体平均电压低于3.35V且>4小时  改为 单体平均电压低于3.33且>4小时
+	静置时间大于6h(改为7天）
+    去掉  //4小时时间到 且 最低电压比平均值电压低100mv
+    增加  如果是过温、欠温转放电等待，那么5分钟后恢复静置
+
+3.待充电模式：
+	增加  如果是 放电过流 转 充电等待，那么1分钟后恢复静置
+
+4.	更改充电电流需求的计算方法；
+	2s计算一次；
+	值变化后，主动上传给PCS、UPS一次。
+  单体最高电压小于等于3.5V
+	充电限制电压：均充电压
+	充电限制电流：充电最大限制电流值
+  单体最高电压大于3.5V(回差50mv)，小于3.60V
+	充电限制电压：均充电压
+	充电限制电流：1C*(3.6-MaxCellVolt)^2,指数递减，最小0.1C。
+  单体最高电压大于等于3.60V
+	充电限制电压：均充电压
+	充电限制电流：0.1C。
+	
+
+V2.20  //20220913, scf
+1.调试俄罗斯8台480系统时，报警记录页面显示混乱。
+  原    因：历史报警记录，俄文一页8条*80字节=640 Bytes，而开辟的发送缓冲区为512，溢出了.
+  解决办法：把发送缓冲区改为1024。
+	Touch.h
+		#define TOUCH_TX_LEN 1024	//历史报警记录，俄文一页8条*80字节=640 Bytes.
+2.清空俄文赋值有问题，每一行的末尾乱码。
+  因为memset(show_str1, 0x2000, 20) 用法错误，值是按字节操作的，只对数组前10个赋值0.
+  改为用for循环赋值。
+	Touch.h
+				//再清除Unicode告警内容
+				for(i=0;i<20;i++) {
+					show_str1[i] = 0x2000;//俄文空格
+				}
+
+
+V2.20  //20220907, scf
+1.调试俄罗斯8台480系统时，2台系统几分钟重启一次。
+  原    因：屏数据解析函数中，在接收帧的数据长度检测时，没有判断小于等于2的情况，
+		    导致后续crc函数传递了一个长度(0-2) = 0xFFFE,超时看门狗重启.
+  解决办法：加上小于等于2的情况的处理，直接舍掉这一帧；每次开始检测帧头时，len清零。
+	Touch.c
+		void TOUCH_Unpack(void)
+
+
+V2.19  //20220803, scf
+1.存储芯片SST25的字节写SST25_WriteByte()、多字节写操作SST25_WriteAAI()，之前是查询busy状态，现在增加写入时间延时Tbp;
+  擦除操作，之前是查询busy状态，现在增加擦出时间延时TSE;
+  理论上，上面2个延时不用加，用之前的查询busy状态就可以。
+  spi_gpio.c:
+		delay_us(12);//Tbp = 10us. byte programm time.
+		...
+		delay_ms(25);//// wait TSE(25ms) for the completion ofthe internal self-timed Sector Erase cycle
+2.开机时，电量信息读取，如果第一次失败，再读取一次；
+	DataSave.c:
+		//电量信息读取
+		void fnReadPowerData(void);
+		
+3.现象：某些情况下（比如并机地址冲突、上一次关机时没有连接屏），开机会出现，SOC以及能量数据丢失，变为0。
+  原因：万转关机进入锁定时，执行了一次保存SOC数据，然后下电动作，但是实际不是马上电消失，会支撑一小段时间，而程序继续执行，
+        再次到锁定里边时，又执行一次保存SOC数据，但是只执行到擦除数据，还没来得及写数据，就掉电了，
+		这样再开机读到的都是FF,就恢复出厂设置为0了.
+  解决方法：系统下电前，只执行一次数据保存动作。
+	BmsCtrl.c
+		void BMS_ModeLock(void) //锁定状态处理
+			......
+			if(g_Data.Flags.SystemOff == 0) 
+			{
+				g_Data.Flags.EnergyDataChg = 1;
+				fnDataSave();		//data save
+			}
+			g_Data.Flags.SystemOff = 1;//系统下电标志
+			
+			//系统下电
+			delay_ms(500);
+			SYS_POWER(OFF);//AUX_PWR
+			......
+
+V2.18  //20220726, scf
+1.修改充电发送PCS关机命令的条件，单体禁放、总电压禁放改为 单体高压、总电压高压；充电过温、欠温预警改为 放电过温、欠温预警。
+	Third.c
+				if(CHARGE_MODE == g_Data.Sys.gbBattSta){
+					//禁充标志位-处于不能充电的模式时,禁充标志置位
+					if((g_Data.Sys.BattAlarmSta.VoltSta.Bit.Cell_HV_P)	//Cell_OV_F_Chg)
+					|| (g_Data.Sys.BattAlarmSta.VoltSta.Bit.Bat_HV_P)	//Bat_OV_F_Chg)
+					|| g_Data.Sys.BattAlarmSta.TempSta.Bit.DisOverTempAlarm
+					|| g_Data.Sys.BattAlarmSta.TempSta.Bit.DisUnderTempAlarm
+//					|| (g_Data.Sys.BattAlarmSta.CurrSta.Bit.Chg_OC_P1)
+//					|| (g_Data.Sys.BattAlarmSta.CurrSta.Bit.Chg_OC_P2)
+//					|| (g_Data.Sys.BattAlarmSta.CurrSta.Bit.Chg_OC_P3) 
+//					|| (g_Data.Sys.PackCommErrAlm) 
+					)
+					{
+						g_ThirdCtx.CmdUpsOffFlag = 1;
+						g_ThirdCtx.CmdUpsOffAlylize = 1;
+					}
+				}
+
+V2.18  //20220721, scf
+1.优化显示。在英文输入密码后的，提示信息，“,”后增加空格。
+	Touch.c
+	  const u8* InputDataHint_E[4] = 
+	
+V2.18  //20220718,scf
+1.优化程序中，取余(%)表达式，head %= len; 改为 if(head >= len) { head = 0;}
+	//优化取余% //20220718, scf.
+
+V1.18  //20220714,scf
+1.增加远程关机（485）功能。
+	Modbus.c
+	  MODBUS_SysDataCtrl();
+	  if(Reg == 0x458) {	//远程控制，bit0,1-关机，0-无效;
+    Global.h
+	  TFLAGS结构体
+	  u32 RemoteSysOff			:1; 	//远程关机(485)
+    BmsCtrl.c
+	  void BMS_EnterLock(void);
+	  void BMS_ModeLock(void);
+	Touch.c
+	  增加EPO_OFF告警记录的原因序号。0：EPO关机；1：远程关机
+
+2.完善Modbus部分，AD校准参数、能量参数的操作。
+3.修复SD卡存储数据中，g_Data.Sys.CoreVoltNeg，之前用错变量了。
+
+
+V1.17  //20220702,scf
+1.与PCS通讯的关机命令帧，增加第二个字节定义：关机原因。
+	0：无效
+	1；欠压(UV)
+	2：过流(OC)
+	3：过温(OT)
+	4：欠温(UT)
+	5：过压(OV)
+	6：内部通讯异常(Comm error)
+	其他：无效
+	Third.c:
+		THIRD_SendScon();
+	///////
+	1.充电的时候，禁充置位后，BMS同时发关机命令，PCS关机，直到停止充电时，BMS停止发送 关机命令；
+	2.非充电模式的时候，禁充置位后，BMS不发关机命令，PCS不能 充电开机，PCS可以 放电开机；
+	3.放电的时候，禁放置位后，BMS同时发关机命令，PCS关机，直到停止充电时，BMS停止发送 关机命令；
+	4.非放电模式时，禁放1 清除后，PCS可以 放电开机，如果没有禁充，也可以 充电开机；
+	5.非放电模式时，禁放2 清除后，PCS只有在没有禁充标志时，充电开机一次后，才可放电开机；
+	6.PCS从待机转开机，有模块判断禁充、禁放标志；
+	  如果放电时，想通过屏改为充电，由监控屏判断有没有禁充；
+	  如果充电时，想通过屏改为放电，由监控屏判断有没有禁放。
+	总则1：禁充、禁放用于PCS或逆变器开机时（开始充电前、开始放电前）做判断。
+	总则2：关机命令，在BMS认为需要关机的时候（充电时禁充条件产生；放电时禁放条件产生），发送关机命令，PCS关机。
+	///////
+	
+V2.16  //20220625,scf
+1. GD107代替STM107.
+
+V1.16  //20220625,scf
+1.增加SD卡存储功能。
+  SD卡状态显示到报警界面。
+      10s存储一组数据(196 byte), 文件大小超过1693244 = (1653.75KB = 1693440) - 196时，新建一个文件夹(2022_05_12 10_11_12.bin)。
+  “SD卡状态 (num)”
+		//SD卡状态记录的序号
+		#define SD_STA_READY			1	//就绪
+		#define SD_STA_NEW_FILE			2	//新建文件
+		#define SD_STA_MEMORY_FULL		3	//检测磁盘已满
+		#define SD_STA_WRITE_FAIL		4	//写入失败
+		#define SD_STA_NEW_FILE_FAIL	5	//新建文件失败
+		#define SD_STA_SAVE_FAIL		6	//保存失败
+		
+2.Modbus.c中处理“MODBUS_WRITE_HOLD_REGS        	0x06 //写保持寄存器”，去掉“ + byRecRegNum - 1”，因为写一个寄存器，没有寄存器个数项。
+
+
+
+V1.15  //20220622,scf
+1. 解析 查询BMU状态的命令帧 QUERY_STA 时， 加热和消防信号解析没有移位，所以控制板读不到这两个信号。
+   解决办法：解析时增加移位。
+   Pack.c:
+     void AnalyseBmsPackRcv(void);
+2. 增加控制板消防信号检测功能。
+   Check.c
+		void fnCheckProc(void)
+		    .......
+			if(g_Data.Sys.RelaySta & IN_FIRE) {
+				byJ ++;//控制板检测到消防信号
+			} else {
+				for(byU=0; byU<g_Para.basic.packNum; byU++)
+				{
+					if(g_Data.Pack[byU].Fire_Abnormal == 1) {
+						byJ ++;//BMU检测到消防信号
+					}
+				}
+			}
+			......
+
+V1.14  //20220610,scf
+1.修改脱扣逻辑。
+  脱扣信号最长时间80ms;
+  脱口信号最小时间50ms;
+  脱扣开始后，如果检测不到反馈信号，80ms后停止脱口信号，10s之后再次启动脱扣，一直间隔10s。
+  BmsCtrl.c
+	void BMS_TripCtrl(void)
+	
+2.修改输入IO检测逻辑。电平变化后，都加消抖时间。之前是只在if中加了消抖。
+  gpio.c
+	void GPIO_InputDetect(void);
+	
+3.去掉main函数中的调试代码，OUT12部分。
+
+
+V1.13  //20220524,scf
+1.修改屏接收解包函数，包头第一个后边如果不是 第二个包头字节，则重新接收；
+  增加长度 MAX_TSFRAME_LEN 判断，超出后，扔掉，重新接收。
+	void TOUCH_Unpack(void);
+	
+2.修改bug, 放电过流3级保护后，电流正常后，没有清楚标志位。
+  Alarm.c
+     g_Data.Sys.BattAlarmSta.CurrSta.Bit.Dis_OC_P3 = 0;
+	 
+
+V1.13  //20220425,scf
+GD芯片
+1.
+	#define SYS_PIC_NOW               0x14//当前显示页面 ID 。 只读
+2. 更新 “#ifdef TEST_BOARD	//测试板子程序” 部分。
+   485参数中的寄存器 0x035B用于测试输出IO功能。写入时，U16每一位代表一个输出IO.
+	Modbus.c
+		MODBUS_SysDataCtrl();
+
+
+
+V1.13  //20220425,scf
+1.协议1.07修改禁充、禁放逻辑。
+	BmsCtrl.c:
+
+V1.13  //20220422,scf
+1.增加 断路器脱扣动作禁止标志，在完成一次脱扣动作后，10s内禁止再次脱扣，10s后再允许。
+	Global.h:
+	  u32 BrkTripDis				:1; 	//断路器脱扣动作禁止标志
+	BmsCtrl.c:
+
+
+
+V1.13  //20220421,scf
+1. 版本号定义中增加120AH/150AH代码。
+   main.c
+	case 120:
+		CtrlSoftVer[6] = 'C';
+		break;
+	case 150:
+		CtrlSoftVer[6] = 'E';
+2.增加电芯数目宏。增加特殊包里电芯数(末尾包与其他包不一样时)设置。
+  CommonDefine.c：
+	#define		BAT_CELL_NUM_S1			0 //定义特殊包1电芯个数	
+	#define		BAT_CELL_NUM_S2			0  //定义特殊包2电芯个数
+	//电芯串联个数
+	#define		CELL_SERIES_NUM	 ( (BAT_CELL_NUM * BAT_PACK_NUM) + (BAT_CELL_NUM_S1))
+	
+  用 CELL_SERIES_NUM 代替 BAT_CELL_NUM * g_Para.basic.packNum
+	
+3.SOC计算文件里，把陕煤50ah/40ah电芯的数据表，用宏区分。
+  CommonDefine.c：
+	//电芯soc校准表类型
+	#define		BAT_CAL_SHEET_50AH //陕煤50Ah电芯表
+	//#define		BAT_CAL_SHEET_40AH //陕煤40Ah电芯表
+  BattCalc.c
+
+		
+
+
+V1.07  //20220220,scf
+1. 修改modbus协议，增加并机数据（0x500-0x5FF）
+
+
+V1.06  //20220215,scf
+1. 增加电池分组参数，g_Para.basic.groupCnt，用于多个pcs的系统，同一can网络中 区分电池包地址。
+   具体规则，见 并机地址.xlsx。
+   Global.h:
+     g_Para.basic.groupCnt;
+   DataSave.h,DataSave.c:
+     PARAM_GROUP_CNT.
+2.增大BAT_KWH电量的参数值范围。
+  DataSave.c
+	{1, 5000, 1152},	//0.1KWH BAT_KWH;
+
+
+
+V1.06  //20220115,scf
+1. 更新 “#ifdef TEST_BOARD	//测试板子程序” 部分。
+   485参数中的寄存器 0x035B用于测试输出IO功能。写入时，U16每一位代表一个输出IO.
+	Modbus.c
+		MODBUS_SysDataCtrl();
+2.V03控制板把48V过压信号熊ISO改到了AD5（IN_ISO -> IN_BAL_OV）.
+  增加板子版本宏。
+	CommonDefine.h
+	  #define		BOARD_V02		0	//控制板版本号
+	  #define		BOARD_V03		1	//
+	Glabal.h:
+		#define		IN_BAL_OV						0x1000	//BAL_OV 均衡母线过压
+
+
+V1.04  //20211221,scf
+1.收到消防信号后，进锁定、脱扣。
+
+
+V1.03  //20211221,scf
+1.增加静置时，soc低，进入充电等待，可通过宏控制。
+	Third.h:
+		#define BMS_SOC_LOW_TO_WAITCHG_EN	//静置时，SOC低进充电等待 使能
+	BmsCtrl.c:
+	
+2.增加充电等待时，有心跳信号，则进入静置，可以给电池充电，可通过宏控制；
+                              无心跳时，平均电压<2.85V时，进入锁定；
+                                    锁定中，有心跳，可以重启。
+	Third.h:
+		#define BMS_COMM_HEART_EN			//通讯心跳功能 使能
+	BmsCtrl.c:
+3.增加电流阈值宏，用于充电、放电开始的判断。
+
+	BmsCtrl.h:
+		//电流阈值定义
+		#define CURR_THD		10	//20	//	//电流阈值
+		#define CURR_THD_R		8	//15	//	//电流恢复阈值
+	BmsCtrl.c:
+	
+
+V1.03  //20211216,scf
+1.增加生成版本号函数，在初始化时，调用。
+	main.c:
+		void GenVersion(void)
+		{
+			//byte0-4: 'V' + main version + '.' + sub version
+			//byte5: S:single side system; D:double side system.
+			//byte6: 4 40Ah; 5 50Ah; 8 80Ah; A 100Ah; F 160Ah; 2 200Ah
+			//byte7: 1 100; 2 200; 3 300; 4 400; 5 500; 6 600A hall.
+			//eg. u8 CtrlSoftVer[8] = "V1.02SA4"//单边系统，100Ah，400A霍尔。
+			......
+	
+2.增加精石协议（派能协议）。
+	CommonDefine.h
+		//can2 与第三方的通讯协议
+		#define		CAN2_COMM_PCS	0 //定义PCS通信协议
+		#define		CAN2_COMM_UPS	0 //定义UPS通信协议
+		#define		CAN2_COMM_PN	1 //定义pai neng(派能)通信协议
+	Third.c:
+	
+3.充电时，soc改为不到100；在CHARGE_STOP时，把g_Data.Sys.SocPos变为100.
+  Glabal.h:
+	u8 Soc100;	   		//soc 100%标志，在CHARGE_STOP时，把g_Data.Sys.SocPos变为100.。	
+  BattCalc.c:
+  BmsCtrl.c:
+	
+	
+
+V1.02  //20211210,scf
+1.合并GERS代码。
+
+
+V1.02  //20211202,scf
+1.充电时，大电流（比如1.5C）时，单体到3.45，转成0.1C充，单体掉到3.35以下，又大电流。
+  如此反复。
+  解决办法：增加减电流阶梯。
+           单体到3.45，转0.2c，3.35恢复；
+           单体到3.50，转0.1c，3.37恢复；
+
+
+
+
+
+V  //20211201,scf
+1.万转关机时，脱扣。
+
+V  //20211127,scf
+1.增加 欠压锁定关机自杀时，脱扣。
+  BmsCtrl.c:
+  
+2. 增加 均衡充电失败告警，把单体电压不均衡 改为 均衡充电失败。
+	#define   BALANCE_CHG_FAIL			  38      //均衡充电失败
+
+
+
+
+
+V  //20211125,scf
+1.修改放电等待时，转静置的时间，由7天改为6小时。
+  BmsCtrl.c:
+	//4小时时间到 且 平均电压小于3.35V 转静置
+	//静置时间大于6h
+	//4小时时间到 且 最低电压比平均值电压低100mv
+	//如果是充电过流转放电等待，那么1分钟恢复静置重新转充电
+2.增加均衡电源开启、关闭功能。在充电等待、锁定时，关闭均衡电源。
+  BmsCtrl.c:
+  Pack.c:
+	void PACK_BalCtrl(void)
+		.....
+		switch(m_u16BalState)//均衡电源使能
+		{
+		case PACK_BAL_IDEL:	//空闲
+			if(g_Ctrl.BalPowEn == 1) 
+		.....
+
+
+
+V  //20211124,scf
+1.用大设备200A放电，负边充放电二极管过热，冒烟。
+  原因：用大设备充满电后，进入静置，由于负边充电停止标志还有效，所以断开了负边充电继电器，
+        这时，用200A放电，走的是二极管。
+  解决办法：在进入放电模式 或 充电模式时，打开放电继电器 和 充电继电器，确保继电器吸合。
+  BmsCtrl.c:
+		//进入放电模式
+		void fnTurnToDisChgMode(u8 Reason)
+		{
+			g_Data.Sys.gbBattSta = DISCHG_MODE;
+			
+			GPIO_ChgRlyOn();//打开放电继电器 和 充电继电器
+			GPIO_DisRlyOn();
+			..........
+
+
+V  //20211123,scf
+1.用ups充电时，到80%时，电流变为10A，一会儿后又变为60A，如此反复。
+  原因：单体到达3.45后，充电电流需求降为0.1C，单体小于3.38后，恢复。
+  解决办法，加大回差，单体小于3.35后，恢复。
+2.充电结束时，有时会出现两个stop记录“充电结束（0）”“充电结束（1）”
+   原因：充电时，比如负边充满，继电器断开后，单体最高电压过一会儿会 恢复，
+             而进入静置的条件，是正负两边单体都满足充电结束调节。
+   解决办法：完善进入静置的条件。
+   	//pos 单体禁充或总电压充电停止条件 且 负边继电器已断开；
+	//neg 单体禁充或总电压充电停止条件 且 正边继电器已断开；
+	//pos 或者 neg都达到 充电停止条件
+
+V  //20211122,scf
+1.两台100Ah电池柜，放完电后，待机到自杀，在上电后soc变为65535或开不开机. 
+  原因：基本参数中的后半部分，全是-1，分析是断电保存参数时，保存没执行完毕。
+  解决办法：存储芯片SST25，在执行写禁止命令后，增加30us延时，数据手册描述树下：
+  //Any program operation in progress may continue up to TBP(10us) after executing the WRDI instruction
+  spi_gpio.c
+    void WRDI();
+  增加初始化时，读出数据后，数据有效性判断，如果有参数超出范围，则恢复出厂设置。
+  DataSave.c:
+	u8 DATA_ParaValidDetect(TERMINAL_PARA_T *Para);//基本参数 有效性判断
+	u8 DATA_AdjValidDetect(TERMINAL_PARA_T *TerminalPara);//校准参数 有效性判断
+
+
+V  //20211119,scf
+1.改屏的程序，温度显示由5-》6个；干接点，改为最新的;
+
+2.增加 电芯变化率计算，电芯变化率比平均单体变化率差异大于（10%），认为电芯出现异常，不再充放电
+  Alarm.c：
+	g_Data.Sys.BattAlarmSta.VoltSta.Bit.CellRatePct;
+	gAlarmCtx.LastCellAvg  ;	//0.001V,上一次总单体平均电压
+	gAlarmCtx.LastCellMin  ;	//0.001V,上一次单体最低电压
+  Global.h: 增加关机原因，电芯变化率异常
+    #define	CELL_CHANGE_RATE_OFF	17
+
+V  //20211117,scf
+1.Global.h中，
+  增加 CellAvgVolt;	//0.001V,总单体平均电压
+  增加单体 正边 最低，3个u16
+  增加单体 负边 最低, 3个u16
+  增加单体 负边 次高 次低, 6个u16.
+  
+2.
+
+
+V  //20211115,scf
+1.由5改为6个温度
+2.去掉之前单体报警项，改为单体禁充、禁放标志，用于并机、UPS通讯；
+  之前单体保护值，不报警，仍然作为充放电截止条件；
+  增加单体高压（3.75）、低压（2.2），报警信息。
+3.静置模式时，单体过压、总过压判断，也改为正、负边继电器单独控制。
+4.增加单体、温度编号，电芯编号从1开始，0：是通讯故障时，未查询到单体信息；温度编号从1开始。
+  增加充电开始、充电停止、放电开始、放电停止 及其原因编号。
+				switch(g_Data.gCurAlm.Alarm[g_Data.gCurAlm.FreshCnt].AlmNo)
+				{
+				case SYS_STOP:
+				case BSU_COMM_FAIL:
+				case PARALLEL_COMM_ERR:
+				case BAT_CELL_OVER_VOLT:
+				case BAT_CELL_UNDER_VOLT:
+				case CHARGE_OVER_TEMP:
+				case CHARGE_UNDER_TEMP:
+				case DISCHARGE_OVER_TEMP:
+				case DISCHARGE_UNDER_TEMP:
+				case CHARGE_OVER_TEMP_P:
+				case CHARGE_UNDER_TEMP_P:
+				case DISCHARGE_OVER_TEMP_P:
+				case DISCHARGE_UNDER_TEMP_P:
+				case CHARGE_START:
+				case CHARGE_STOP:
+				case DISCHG_START:
+				case DISCHG_STOP:
+
+
+
+V  //20211112,scf
+1. 报警记录信息里，参数AlmRem1(u8)改为AlmRem2(16),因为增加单体过压报警(电芯号)，电芯号有可能大于256.
+	g_AppCtx.gbyaAlmRecList.AlmRem2
+
+
+
+V  //20211107,scf
+1.在初始化，读取历史报警事件指针指针时（void fnReadHistoryPara(void)），如果指针出错，则把SST25种的历史信息内存区也清除下。
+   fnDeleteHistory();//对于SST25,时间指针变为0时，把内存也清除下。
+2.增加均衡暂停计数器。
+  原因：在电池块充满时，开启均充，单体电压马上就>3.65，然后停止均衡，期间均放开启时间很短(0.2-0.7s)，意义不大。
+	u16 BalPauseCnt;//均衡暂停计数器，当电池包过均充电压后，+1，>3后，暂停均充；当平均电压<3.32V，清零。
+
+
+
+V  //20211106,scf
+1.用UPS充电时，运行一会儿到3.5V左右时，关机，查看原因是系统停机(03)，也就是万转关机 或者 干接点EPO关机，实际实际并没有这两个关机的操作。
+  原因：输入IO信号 g_Data.Sys.RelaySta被篡改，万转信号置位了。
+        最终锁定是PACK_BalCtrl();中，在执行g_Data.Pack[g_Ctrl.BalChgPackNum[0]-1].BalFailCnt++;时，被篡改。
+  root cause：PACK_BalJudge()中，if(g_Ctrl.BalDischg[0] != 0)的处理有漏洞，g_Ctrl.BalDischg[0]清零后，ret没有清零，
+        然后再PACK_BalCtrl()，g_Data.Pack[g_Ctrl.BalChgPackNum[0]-1].BalFailCnt的索引号为 [0-1]==[0xFFFF]，非法访问。
+
+
+
+V  //20211105,scf
+1.报警信息历史记录，显示错乱。
+  Alarm.c中，fnWarnRecStore()，更改AlmRecPtr.AlmRecTail++后的归零处理。改为：
+  	//计算最后一位告警的位置
+	if(AlmRecPtr.AlmRecTail == 0)//报警尾处于0位置标识报警条数未达到256条或存储已经循环了一个周期
+	{
+		if((AlmRecPtr.AlmRecHead - AlmRecPtr.AlmRecTail) > MAX_EVENT_NUM)	//报警条数达到256条
+		{
+			AlmRecPtr.AlmRecTail++;
+		}
+	}else	//报警尾跟着报警头在递增
+	{
+		AlmRecPtr.AlmRecTail++;
+		if(AlmRecPtr.AlmRecTail >= (MAX_EVENT_NUM <<1))
+		{
+			AlmRecPtr.AlmRecTail = 0;
+		}
+	}
+  
+
+V  //20211103,scf
+1.总过压保护、单体过压保护改为双边，正总过压、负总过压、正单体过压、负单体过压保护。
+  充电时，有一边保护时，只断开这一边的充电继电器。
+  更改有：Check.c/Alarm.c/BmsCtrl.c, 增加正、负边各自单体最高电压。
+  
+2.去掉BmsCtrl.c中，正、负边各自单体最高电压的计算。
+  去掉：void CalcPosAndNegMaxMinCellVolt()；
+        g_BmsCtrlCtx.LimitCalcCellMaxVoltPos；
+		g_BmsCtrlCtx.LimitCalcCellMaxVoltNeg。
+		
+3.BmsCtrl.c中的fnBmsModeSwitch()太长，不易阅读。
+  拆分成若干个函数：
+	void BMS_EnterLock(void);
+	void BMS_ModePoweon(void);		//上电模式处理
+	void BMS_ModeStandby(void);		//启动模式 处理
+	void BMS_ModeAlone(void);		//静置模式 处理
+	void BMS_ModeCharge(void);		//充电模式 处理
+	void BMS_ModeDischarge(void);	//放电模式 处理
+	void BMS_ModeWaitChg(void);		//充电等待模式 处理
+	void BMS_ModeWaitDischge(void);	//放电等待模式 处理
+	void BMS_ModeLock(void);		//锁定模式 处理
+	void BMS_updateWorkSta(void);	//更新开关机、工作状态
+
+
+V  //20211101,scf
+1.充电时，soc计算不对，
+  原因：fnGetCurrLevel()中，计算最大电流用的值用的是DisAndChgCurrPos;//0.1A，正值:放电；负值：充电。
+  解决办法：计算最大电流用的值改为ChgCurrPos、ChgCurrNeg。
+
+V1.00  //2021_scf
+1. 
+2.
+
